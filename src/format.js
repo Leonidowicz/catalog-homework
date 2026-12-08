@@ -1,0 +1,53 @@
+export const UNKNOWN = 'невідомо'
+
+export function orUnknown(value) {
+  if (value == null) return UNKNOWN
+  const text = String(value).trim()
+  if (text === '' || text.toLowerCase() === 'unknown') return UNKNOWN
+  return text
+}
+
+const STATUS = { alive: 'Живий', dead: 'Мертвий' }
+const GENDER = { male: 'Чоловіча', female: 'Жіноча', genderless: 'Безстатевий' }
+
+export function formatStatus(status) {
+  return STATUS[String(status ?? '').toLowerCase()] ?? UNKNOWN
+}
+
+export function formatGender(gender) {
+  return GENDER[String(gender ?? '').toLowerCase()] ?? UNKNOWN
+}
+
+export function statusTone(status) {
+  const key = String(status ?? '').toLowerCase()
+  if (key === 'alive') return 'alive'
+  if (key === 'dead') return 'dead'
+  return 'unknown'
+}
+
+export function prefersReducedMotion() {
+  return (
+    typeof window !== 'undefined' &&
+    window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  )
+}
+
+// Українська множина: 1 мешканець, 2–4 мешканці, 5–20 мешканців, 21 мешканець…
+export function pluralResidents(n) {
+  const mod10 = n % 10
+  const mod100 = n % 100
+  if (mod10 === 1 && mod100 !== 11) return 'мешканець'
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'мешканці'
+  return 'мешканців'
+}
+
+// Родовий відмінок після «з»: «з 821 мешканця», «з 826 мешканців», «з 822 мешканців».
+export function residentsGenitive(n) {
+  return n % 10 === 1 && n % 100 !== 11 ? 'мешканця' : 'мешканців'
+}
+
+// Текст плашки: «20 з 826 мешканців мультивсесвіту»; без загального числа — «20 мешканців мультивсесвіту».
+export function residentsBadge(shown, total) {
+  if (Number.isFinite(total)) return `${shown} з ${total} ${residentsGenitive(total)} мультивсесвіту`
+  return `${shown} ${pluralResidents(shown)} мультивсесвіту`
+}

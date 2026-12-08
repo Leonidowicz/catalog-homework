@@ -1,0 +1,57 @@
+@import "tailwindcss";
+
+@theme {
+  --color-portal: #97ce4c;
+  --color-portal-glow: #b8f35a;
+  --color-ink: #111111;
+  --color-sky: #44c8f5;
+  --color-sun: #ffd23f;
+  --color-pink: #ff5fa2;
+  --color-blood: #ff4d4d;
+
+  --font-display: "Rubik Wet Paint Critical", "Rubik Wet Paint", "Nunito", system-ui, sans-serif;
+  --font-body: "Nunito Critical", "Nunito", system-ui, sans-serif;
+
+  --shadow-toon: 6px 6px 0 var(--color-ink);
+  --shadow-toon-lg: 10px 12px 0 var(--color-ink);
+
+  --animate-fade-in-up: fade-in-up 0.5s ease-out both;
+  --animate-fade-in: fade-in 0.6s ease-out both;
+  --animate-tv-off: tv-off 0.9s ease-in forwards;
+
+  @keyframes fade-in-up {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  /* Старий телевізор: стискання в яскраву лінію → у точку → згасання */
+  @keyframes tv-off {
+    0% { transform: scale(1, 1); filter: brightness(1); opacity: 1; }
+    40% { transform: scale(1, 0.006); filter: brightness(6); opacity: 1; }
+    75% { transform: scale(0.004, 0.006); filter: brightness(8); opacity: 1; }
+    100% { transform: scale(0.004, 0.006); filter: brightness(8); opacity: 0; }
+  }
+}
+
+@layer base {
+  body {
+    @apply bg-black font-body text-ink antialiased;
+  }
+}
+
+@layer components {
+  .portal-bg {
+    background:
+      radial-gradient(circle at 50% 35%, #d9ff9e 0%, #b8f35a 18%, #97ce4c 32%, transparent 55%),
+      radial-gradient(circle at 50% 35%, #bdf0ff 0%, #44c8f5 70%, #2aa5d8 100%);
+  }
+  .toon-text {
+    -webkit-text-stroke: 2px var(--color-ink);
+    paint-order: stroke fill;
+    text-shadow: 4px 4px 0 var(--color-ink);
+  }
+}
+
