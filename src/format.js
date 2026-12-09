@@ -46,6 +46,15 @@ export function residentsGenitive(n) {
   return n % 10 === 1 && n % 100 !== 11 ? 'мешканця' : 'мешканців'
 }
 
+// Текст плашки для результатів пошуку: «Знайдено 20 з 107 мешканців мультивсесвіту»;
+// якщо показано всіх знайдених — «Знайдено: 2 мешканці мультивсесвіту».
+export function foundBadge(shown, total) {
+  if (Number.isFinite(total) && total > shown) {
+    return `Знайдено ${shown} з ${total} ${residentsGenitive(total)} мультивсесвіту`
+  }
+  return `Знайдено: ${shown} ${pluralResidents(shown)} мультивсесвіту`
+}
+
 // Текст плашки: «20 з 826 мешканців мультивсесвіту»; без загального числа — «20 мешканців мультивсесвіту».
 export function residentsBadge(shown, total) {
   if (Number.isFinite(total)) return `${shown} з ${total} ${residentsGenitive(total)} мультивсесвіту`

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { formatGender, formatStatus, orUnknown, statusTone } from '../format.js'
 
 const BADGE = {
@@ -16,31 +16,51 @@ function Field({ label, children }) {
   )
 }
 
+// Якщо картинка не завантажилась, через стільки мілісекунд пробуємо ще раз (один раз):
+// сервер після відмови через ліміт запитів (429) ще близько 20 с нічого не віддає.
+const IMAGE_RETRY_DELAY_MS = 20000
+
+function retryUrl(src) {
+  return `${src}${src.includes('?') ? '&' : '?'}retry=1`
+}
+
 function CardImage({ src, alt }) {
-  // 'loading' | 'loaded' | 'error'
+  // 'loading' | 'waiting-retry' | 'loaded' | 'error'
   const [state, setState] = useState(src ? 'loading' : 'error')
+  // 0 — перша спроба, 1 — повторна. Новий URL змушує браузер справді завантажити картинку знову.
+  const [attempt, setAttempt] = useState(0)
+
+  useEffect(() => {
+    if (state !== 'waiting-retry') return
+    const timer = setTimeout(() => {
+      setAttempt(1)
+      setState('loading')
+    }, IMAGE_RETRY_DELAY_MS)
+    return () => clearTimeout(timer)
+  }, [state])
 
   return (
     <div className="relative aspect-square w-full overflow-hidden border-b-4 border-ink bg-gray-200">
-      {state === 'loading' && (
+      {(state === 'loading' || state === 'waiting-retry') && (
         <div data-testid="image-skeleton" className="absolute inset-0 animate-pulse bg-gray-300" aria-hidden="true" />
       )}
       {state === 'error' && (
         <div className="absolute inset-0 flex items-center justify-center font-bold text-ink/60">
-          Зображення: невідомо
+          Тут мало би бути зображення
         </div>
       )}
-      {src && state !== 'error' && (
+      {src && (state === 'loading' || state === 'loaded') && (
         <img
+          key={attempt}
           // Якщо картинка вже в кеші, onLoad міг спрацювати до гідрації обробника.
           ref={(img) => {
             if (img?.complete && img.naturalWidth > 0) setState('loaded')
           }}
-          src={src}
+          src={attempt ? retryUrl(src) : src}
           alt={alt}
           decoding="async"
           onLoad={() => setState('loaded')}
-          onError={() => setState('error')}
+          onError={() => setState(attempt ? 'error' : 'waiting-retry')}
           className={`size-full object-cover transition-opacity duration-300 ${
             state === 'loaded' ? 'opacity-100' : 'opacity-0'
           }`}
