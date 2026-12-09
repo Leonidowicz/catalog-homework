@@ -9,8 +9,8 @@ const BADGE = {
 
 function Field({ label, children }) {
   return (
-    <div className="flex items-baseline justify-between gap-3 border-b-2 border-dashed border-ink/20 py-1.5 last:border-b-0">
-      <dt className="text-sm font-bold uppercase tracking-wide text-ink/60">{label}</dt>
+    <div className="flex items-baseline justify-between gap-3 border-b-2 border-dashed border-ink/20 py-1.5 dark:border-cream/20 last:border-b-0">
+      <dt className="text-sm font-bold uppercase tracking-wide text-ink/60 dark:text-cream/70">{label}</dt>
       <dd className="text-right font-extrabold">{children}</dd>
     </div>
   )
@@ -40,12 +40,12 @@ function CardImage({ src, alt }) {
   }, [state])
 
   return (
-    <div className="relative aspect-square w-full overflow-hidden border-b-4 border-ink bg-gray-200">
+    <div className="relative aspect-square w-full overflow-hidden border-b-4 border-ink bg-gray-200 dark:bg-tea-light">
       {(state === 'loading' || state === 'waiting-retry') && (
-        <div data-testid="image-skeleton" className="absolute inset-0 animate-pulse bg-gray-300" aria-hidden="true" />
+        <div data-testid="image-skeleton" className="absolute inset-0 animate-pulse bg-gray-300 dark:bg-tea-skeleton" aria-hidden="true" />
       )}
       {state === 'error' && (
-        <div className="absolute inset-0 flex items-center justify-center font-bold text-ink/60">
+        <div className="absolute inset-0 flex items-center justify-center font-bold text-ink/60 dark:text-cream/70">
           Тут мало би бути зображення
         </div>
       )}
@@ -78,7 +78,7 @@ export default function CharacterCard({ character, index = 0, animate = true }) 
     <article
       data-testid="character-card"
       style={animate ? { animationDelay: `${index * 40}ms` } : undefined}
-      className={`flex flex-col overflow-hidden rounded-3xl border-4 border-ink bg-white shadow-toon transition duration-200 ease-out hover:-translate-y-2 hover:shadow-toon-lg motion-reduce:transition-none ${
+      className={`flex flex-col overflow-hidden rounded-3xl border-4 border-ink bg-white shadow-toon transition dark:bg-tea dark:text-cream duration-200 ease-out hover:-translate-y-2 hover:shadow-toon-lg motion-reduce:transition-none ${
         animate ? 'motion-safe:animate-fade-in-up' : ''
       }`}
     >

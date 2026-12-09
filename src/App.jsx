@@ -5,6 +5,7 @@ import CharacterCard from './components/CharacterCard.jsx'
 import ErrorMessage from './components/ErrorMessage.jsx'
 import NothingFound from './components/NothingFound.jsx'
 import SearchBar from './components/SearchBar.jsx'
+import ThemeToggle from './components/ThemeToggle.jsx'
 import TvShutdown from './components/TvShutdown.jsx'
 import { foundBadge, residentsBadge } from './format.js'
 import { normalizeQuery, searchCharacters } from './search.js'
@@ -156,10 +157,16 @@ export default function App() {
       >
         <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
           <header className="mb-10 text-center">
-            <h1 className="toon-text font-display text-5xl leading-tight text-portal-glow sm:text-7xl">
-              Каталог персонажів
-            </h1>
-            <p className="mt-3 inline-block rounded-full border-4 border-ink bg-sun px-5 py-1 text-lg font-extrabold shadow-toon">
+            {/* Заголовок по центру сторінки, вікно-перемикач праворуч від нього; на телефоні вікно над заголовком */}
+            <div className="flex flex-col-reverse items-center gap-4 sm:grid sm:grid-cols-[1fr_auto_1fr] sm:gap-6">
+              <h1 className="toon-text toon-glow font-display text-5xl leading-tight text-portal-glow sm:col-start-2 dark:text-felt-title sm:text-7xl">
+                Каталог персонажів
+              </h1>
+              <div className="sm:col-start-3 sm:justify-self-start">
+                <ThemeToggle />
+              </div>
+            </div>
+            <p className="mt-3 inline-block rounded-full border-4 border-ink bg-sun px-5 py-1 text-lg font-extrabold shadow-toon dark:bg-tea dark:text-cream">
               Рік і Морті
               {status === 'success' && ` · ${badge}`}
             </p>

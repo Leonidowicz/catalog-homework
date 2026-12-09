@@ -2,6 +2,13 @@
 <html lang="uk">
   <head>
     <meta charset="UTF-8" />
+    <!--
+      Збережена тема вмикається найпершою: до стилів, спіралі й React, тож перший кадр уже в потрібній темі.
+      Без збереженого значення (і при заблокованому localStorage) тема світла; системна тема не враховується.
+    -->
+    <script>
+      try { if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark' } catch (e) {}
+    </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <!--
@@ -46,12 +53,67 @@
 
       html, body { margin: 0; background: #000; }
 
+      /*
+        Палітра. Тут лише кольори, потрібні ще до завантаження CSS сторінки: спіралі, запасному повідомленню
+        й космічному фону. src/index.css бере їх звідси (var(--…)), тож кожен колір записано один раз.
+        Решта кольорів сторінки — в @theme у src/index.css.
+      */
+      :root {
+        --ink: #111111;              /* обводки, тіні, текст */
+        --portal: #97ce4c;           /* кислотно-зелений портал (світла тема) */
+        --portal-glow: #b8f35a;      /* салатовий: заголовок у світлій темі, світіння в темній */
+        --portal-light: #d9ff9e;     /* серце порталу */
+        --sky-light: #bdf0ff;
+        --sky: #44c8f5;
+        --sky-deep: #2aa5d8;
+        --tea: #5a1e22;              /* темна тема: картки кольору міцного чаю */
+        --cream: #fbeee0;            /* темна тема: світлий текст на чаї */
+        /* Зелений темної теми — як сукно більярдного столу: заголовок, кнопка «Шукати», портал, світіння спіралі */
+        --felt: #104205;
+        --neon: #00ff66;             /* неонове світіння спіралі у світлій темі */
+        --boot-text: #fff6b0;        /* напис «Завантаження…» */
+        --navy-light: #1a2a6c;       /* космос темної теми */
+        --navy: #0b1240;
+        --navy-deep: #050a26;
+        --star: #ffffff;
+        --star-blue: #cfe8ff;
+        --star-warm: #fff6c8;
+        --star-ice: #d8f6ff;
+        /* Градієнт спіралі: світла тема — яскраві кольори, темна — холодні (див. html[data-theme="dark"]) */
+        --spiral-1: #ff0055;
+        --spiral-2: #ffcc00;
+        --spiral-3: #00ff66;
+        --spiral-4: #00ccff;
+        --spiral-5: #aa00ff;
+
+        /* Космос і зірки: кожен шар — дрібна «зірка», що повторюється плиткою */
+        --space: radial-gradient(circle at 50% 35%, var(--navy-light) 0%, var(--navy) 55%, var(--navy-deep) 100%);
+        --stars-static:
+          radial-gradient(1.6px 1.6px at 18px 26px, var(--star) 60%, transparent 100%) 0 0 / 170px 170px,
+          radial-gradient(1.2px 1.2px at 92px 120px, var(--star-blue) 60%, transparent 100%) 0 0 / 170px 170px,
+          radial-gradient(1px 1px at 140px 60px, var(--star) 60%, transparent 100%) 0 0 / 170px 170px,
+          radial-gradient(2px 2px at 60px 200px, var(--star-warm) 60%, transparent 100%) 0 0 / 260px 260px,
+          radial-gradient(1.3px 1.3px at 210px 90px, var(--star) 60%, transparent 100%) 0 0 / 260px 260px;
+        --stars-twinkle:
+          radial-gradient(2.2px 2.2px at 40px 80px, var(--star) 50%, transparent 100%) 0 0 / 230px 230px,
+          radial-gradient(1.8px 1.8px at 170px 30px, var(--star-ice) 50%, transparent 100%) 0 0 / 230px 230px,
+          radial-gradient(2px 2px at 120px 190px, var(--star) 50%, transparent 100%) 0 0 / 310px 310px;
+      }
+      html[data-theme="dark"] {
+        color-scheme: dark;
+        --spiral-1: #ff2bd6;
+        --spiral-2: #7b5cff;
+        --spiral-3: #00e5ff;
+        --spiral-4: #39ff88;
+        --spiral-5: #c8f7ff;
+      }
+
       #boot-loader {
         position: fixed; inset: 0; z-index: 50;
         display: flex; align-items: center; justify-content: center;
         background:
-          radial-gradient(circle at 50% 50%, #d9ff9e 0%, #b8f35a 18%, #97ce4c 32%, transparent 55%),
-          radial-gradient(circle at 50% 50%, #bdf0ff 0%, #44c8f5 70%, #2aa5d8 100%);
+          radial-gradient(circle at 50% 50%, var(--portal-light) 0%, var(--portal-glow) 18%, var(--portal) 32%, transparent 55%),
+          radial-gradient(circle at 50% 50%, var(--sky-light) 0%, var(--sky) 70%, var(--sky-deep) 100%);
         transition: opacity 0.3s ease-in;
       }
       #boot-loader.is-hiding { opacity: 0; }
@@ -66,8 +128,8 @@
         width: var(--size); height: var(--size);
         border-radius: 50%;
         overflow: hidden;
-        background: #111;
-        box-shadow: inset 0 0 30px #000, 0 0 24px 4px rgba(0, 255, 102, 0.55), 0 0 60px 12px rgba(0, 255, 102, 0.25);
+        background: var(--ink);
+        box-shadow: inset 0 0 30px #000, 0 0 24px 4px color-mix(in srgb, var(--neon) 55%, transparent), 0 0 60px 12px color-mix(in srgb, var(--neon) 25%, transparent);
       }
       @media (orientation: portrait) {
         /* телефон: ≥ 50% ширини екрана; svw теж не залежить від адресного рядка */
@@ -99,6 +161,11 @@
         stroke-linecap: round;
         stroke-dasharray: 15, 10;
       }
+      #hypno-gradient stop:nth-child(1) { stop-color: var(--spiral-1); }
+      #hypno-gradient stop:nth-child(2) { stop-color: var(--spiral-2); }
+      #hypno-gradient stop:nth-child(3) { stop-color: var(--spiral-3); }
+      #hypno-gradient stop:nth-child(4) { stop-color: var(--spiral-4); }
+      #hypno-gradient stop:nth-child(5) { stop-color: var(--spiral-5); }
       @keyframes hypno-spin { to { transform: rotate(360deg); } }
       @keyframes hypno-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
       @keyframes hypno-hue {
@@ -114,7 +181,7 @@
         margin: -26% 0 0 -26%;
         border-radius: 50%;
         background: #000;
-        box-shadow: 0 0 18px 4px rgba(0, 255, 102, 0.6), 0 0 40px 10px rgba(0, 255, 102, 0.25);
+        box-shadow: 0 0 18px 4px color-mix(in srgb, var(--neon) 60%, transparent), 0 0 40px 10px color-mix(in srgb, var(--neon) 25%, transparent);
         display: flex; align-items: center; justify-content: center;
         animation: hypno-core 0.75s ease-in-out infinite alternate;
       }
@@ -123,24 +190,38 @@
         white-space: nowrap;
         font-family: "Rubik Wet Paint Critical", "Rubik Wet Paint", "Nunito", system-ui, sans-serif;
         font-size: calc(var(--size) * 0.052);
-        color: #fff6b0;
-        text-shadow: 0 0 6px rgba(255, 246, 176, 0.7), 0 0 14px rgba(0, 255, 102, 0.6);
+        color: var(--boot-text);
+        text-shadow: 0 0 6px color-mix(in srgb, var(--boot-text) 70%, transparent), 0 0 14px color-mix(in srgb, var(--neon) 60%, transparent);
       }
       @keyframes hypno-core { from { transform: scale(1); } to { transform: scale(1.05); } }
 
       /* Запасне повідомлення, якщо застосунок не запустився за 20 с */
       .boot-failed {
         max-width: 32rem; margin: 0 1.5rem; padding: 1.5rem 2rem;
-        border: 4px solid #111; border-radius: 1.5rem; background: #fff;
-        box-shadow: 6px 6px 0 #111; text-align: center; color: #111;
+        border: 4px solid var(--ink); border-radius: 1.5rem; background: #fff;
+        box-shadow: 6px 6px 0 var(--ink); text-align: center; color: var(--ink);
         font-family: "Nunito", system-ui, sans-serif; font-size: 1.125rem; line-height: 1.5;
       }
       .boot-failed h2 {
-        margin: 0 0 0.5rem; font-size: 2rem; font-weight: 400; line-height: 1.15; color: #97ce4c;
+        margin: 0 0 0.5rem; font-size: 2rem; font-weight: 400; line-height: 1.15; color: var(--portal);
         font-family: "Rubik Wet Paint", "Nunito", system-ui, sans-serif;
-        -webkit-text-stroke: 1.5px #111; paint-order: stroke fill; text-shadow: 3px 3px 0 #111;
+        -webkit-text-stroke: 1.5px var(--ink); paint-order: stroke fill; text-shadow: 3px 3px 0 var(--ink);
       }
       .boot-failed p { margin: 0; }
+
+      /* Темна тема спіралі: космічний фон, портал і світіння кольору більярдного сукна, холодні кольори градієнта */
+      html[data-theme="dark"] #boot-loader {
+        background:
+          radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--felt), #fff 18%) 0%, var(--felt) 24%, color-mix(in srgb, var(--felt) 45%, transparent) 42%, transparent 62%),
+          var(--stars-twinkle), var(--stars-static), var(--space);
+      }
+      html[data-theme="dark"] .hypno {
+        box-shadow: inset 0 0 30px #000, 0 0 30px 8px color-mix(in srgb, var(--felt) 90%, transparent), 0 0 80px 22px color-mix(in srgb, var(--felt) 55%, transparent);
+      }
+      html[data-theme="dark"] .hypno-core {
+        box-shadow: 0 0 22px 6px color-mix(in srgb, var(--felt) 90%, transparent), 0 0 50px 14px color-mix(in srgb, var(--felt) 55%, transparent);
+      }
+      html[data-theme="dark"] .boot-failed { background: var(--tea); color: var(--cream); }
 
       /* Зменшення анімацій: повільне обертання, без пульсації */
       @media (prefers-reduced-motion: reduce) {
@@ -181,11 +262,12 @@
             <svg class="hypno-spiral" viewBox="0 0 200 200" aria-hidden="true">
               <defs>
                 <radialGradient id="hypno-gradient" gradientUnits="userSpaceOnUse" cx="100" cy="100" r="100">
-                  <stop offset="0%" stop-color="#ff0055" />
-                  <stop offset="25%" stop-color="#ffcc00" />
-                  <stop offset="50%" stop-color="#00ff66" />
-                  <stop offset="75%" stop-color="#00ccff" />
-                  <stop offset="100%" stop-color="#aa00ff" />
+                  <!-- кольори зупинок — змінні --spiral-1…5 у стилях вище -->
+                  <stop offset="0%" />
+                  <stop offset="25%" />
+                  <stop offset="50%" />
+                  <stop offset="75%" />
+                  <stop offset="100%" />
                 </radialGradient>
               </defs>
               <path

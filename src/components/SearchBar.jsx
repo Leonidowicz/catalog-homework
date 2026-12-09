@@ -1,5 +1,6 @@
 import { useRef } from 'react'
 import { prefersReducedMotion } from '../format.js'
+import { getTheme } from '../theme.js'
 
 // Поки Enter утримують: червоніє за 2 с і далі лишається червоною; після відпускання — 0,5 с назад.
 const BLUSH_MS = 2000
@@ -8,6 +9,17 @@ const SHAKE_STEP_MS = 400
 
 function themeColor(name) {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim()
+}
+
+// Кадри переходу кольору через простір OKLCH, як його бачить око. Звичайна анімація змішує
+// числа RGB, і між зеленим і червоним кнопка довго лишається каламутно-коричневою, тож здається,
+// що червоніє довше, ніж 2 с. В OKLCH насиченість зберігається, а відтінок іде через жовтий
+// і помаранчевий. Проміжних кадрів багато, тож між сусідніми браузер змішує майже однакові кольори.
+const OKLCH_STEPS = 16
+function oklchKeyframes(from, to) {
+  return Array.from({ length: OKLCH_STEPS + 1 }, (_, i) => ({
+    backgroundColor: `color-mix(in oklch, ${to} ${(i / OKLCH_STEPS) * 100}%, ${from})`,
+  }))
 }
 
 // Enter у полі не шукає, а підказує натиснути кнопку: поки клавішу тримають, кнопка трясеться
@@ -28,7 +40,7 @@ function useEnterNudge(buttonRef) {
     // Якщо попереднє повернення кольору ще йде, червоніння починається з поточного відтінку.
     const from = getComputedStyle(button).backgroundColor
     stopAll()
-    const blush = button.animate([{ backgroundColor: from }, { backgroundColor: themeColor('--color-blood') }], {
+    const blush = button.animate(oklchKeyframes(from, themeColor('--color-blood')), {
       duration: BLUSH_MS,
       easing: 'linear',
       fill: 'forwards',
@@ -57,7 +69,8 @@ function useEnterNudge(buttonRef) {
     // Повертаємось із того відтінку, якого встигли досягти.
     const reached = getComputedStyle(button).backgroundColor
     stopAll()
-    const back = button.animate([{ backgroundColor: reached }, { backgroundColor: themeColor('--color-portal') }], {
+    const rest = themeColor(getTheme() === 'dark' ? '--color-felt' : '--color-portal')
+    const back = button.animate(oklchKeyframes(reached, rest), {
       duration: FADE_BACK_MS,
       easing: 'linear',
     })
@@ -99,7 +112,7 @@ export default function SearchBar({ value, onChange, onSearch, searching, error 
           onChange={(e) => onChange(e.target.value)}
           {...enterNudge}
           placeholder="Рік, Morty, Сквончі…"
-          className="min-w-0 flex-1 rounded-full border-4 border-ink bg-white px-5 py-3 text-lg font-bold shadow-toon outline-none placeholder:text-ink/40 focus-visible:ring-4 focus-visible:ring-sun"
+          className="min-w-0 flex-1 rounded-full border-4 border-ink bg-white px-5 py-3 text-lg font-bold shadow-toon outline-none placeholder:text-ink/60 focus-visible:ring-4 focus-visible:ring-sun dark:bg-tea dark:text-cream dark:placeholder:text-cream/70"
         />
         <button
           ref={buttonRef}
@@ -107,7 +120,7 @@ export default function SearchBar({ value, onChange, onSearch, searching, error 
           onClick={onSearch}
           disabled={searching}
           aria-busy={searching}
-          className="rounded-full border-4 border-ink bg-portal px-7 py-3 font-display text-2xl leading-none shadow-toon transition duration-200 ease-out hover:-translate-y-1 hover:shadow-toon-lg focus-visible:ring-4 focus-visible:ring-sun focus-visible:outline-none disabled:cursor-wait disabled:opacity-80 disabled:hover:translate-y-0 disabled:hover:shadow-toon motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+          className="rounded-full border-4 border-ink bg-portal px-7 dark:bg-felt dark:text-cream py-3 font-display text-2xl leading-none shadow-toon transition duration-200 ease-out hover:-translate-y-1 hover:shadow-toon-lg focus-visible:ring-4 focus-visible:ring-sun focus-visible:outline-none disabled:cursor-wait disabled:opacity-80 disabled:hover:translate-y-0 disabled:hover:shadow-toon motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:shadow-[6px_6px_0_var(--color-ink),0_0_18px_color-mix(in_srgb,var(--color-portal)_55%,transparent)] dark:hover:shadow-[10px_12px_0_var(--color-ink),0_0_18px_color-mix(in_srgb,var(--color-portal)_55%,transparent)] dark:disabled:hover:shadow-[6px_6px_0_var(--color-ink),0_0_18px_color-mix(in_srgb,var(--color-portal)_55%,transparent)]"
         >
           {searching ? 'Шукаю…' : 'Шукати'}
         </button>
@@ -116,12 +129,12 @@ export default function SearchBar({ value, onChange, onSearch, searching, error 
       {error && (
         <div
           role="alert"
-          className="mt-4 rounded-3xl border-4 border-ink bg-white px-5 py-3 text-center shadow-toon motion-safe:animate-fade-in"
+          className="mt-4 rounded-3xl border-4 border-ink bg-white px-5 py-3 text-center shadow-toon motion-safe:animate-fade-in dark:bg-tea dark:text-cream"
         >
           <p className="font-extrabold">
             Портал пошуку закашлявся і нічого не відповів. Спробуйте натиснути «Шукати» ще раз.
           </p>
-          <p className="mt-1 font-mono text-sm text-ink/50">{error.message || String(error)}</p>
+          <p className="mt-1 font-mono text-sm text-ink/50 dark:text-cream/60">{error.message || String(error)}</p>
         </div>
       )}
     </div>

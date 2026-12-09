@@ -1,13 +1,36 @@
 @import "tailwindcss";
 
+/* Класи dark: вмикає атрибут data-theme="dark" на <html> (ставить скрипт у index.html), а не системна тема. */
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
 @theme {
-  --color-portal: #97ce4c;
-  --color-portal-glow: #b8f35a;
-  --color-ink: #111111;
-  --color-sky: #44c8f5;
+  /*
+    Кольори з var(--…) задано в index.html (:root): вони потрібні ще спіралі до завантаження цього CSS.
+    Змінювати їх — там. Решта кольорів живе лише тут.
+  */
+  --color-portal: var(--portal);
+  --color-portal-glow: var(--portal-glow);
+  --color-ink: var(--ink);
+  --color-sky: var(--sky);
+  --color-sky-light: var(--sky-light);
   --color-sun: #ffd23f;
   --color-pink: #ff5fa2;
   --color-blood: #ff4d4d;
+  /* Темна тема: картки кольору міцного чаю зі світлим текстом */
+  --color-tea: var(--tea);
+  --color-tea-light: #6e2a2e;
+  --color-tea-skeleton: #83393d;
+  --color-cream: var(--cream);
+  /* Більярдне сукно: заголовок, кнопка «Шукати», портал і світіння спіралі в темній темі */
+  --color-felt: var(--felt);
+  /*
+    Літери заголовка в темній темі: той самий зелений сукна (відтінок і насиченість з --felt), лише світліший —
+    яскравість OKLCH 0,565 дає контраст щонайменше 3:1 (норма WCAG для великого тексту) навіть на найсвітлішому
+    темно-синьому (#1a2a6c). Для #104205 це приблизно #53854a. Якщо змінити --felt, контраст варто перерахувати.
+  */
+  --color-felt-title: oklch(from var(--felt) 0.565 c h);
+  /* Планки жалюзі й карниз у вікні-перемикачі */
+  --color-blind: #f6e7c8;
 
   --font-display: "Rubik Wet Paint Critical", "Rubik Wet Paint", "Nunito", system-ui, sans-serif;
   --font-body: "Nunito Critical", "Nunito", system-ui, sans-serif;
@@ -18,6 +41,7 @@
   --animate-fade-in-up: fade-in-up 0.5s ease-out both;
   --animate-fade-in: fade-in 0.6s ease-out both;
   --animate-tv-off: tv-off 0.9s ease-in forwards;
+  --animate-twinkle: twinkle 3s ease-in-out infinite alternate;
 
   @keyframes fade-in-up {
     from { opacity: 0; transform: translateY(16px); }
@@ -25,6 +49,10 @@
   }
   @keyframes fade-in {
     from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes twinkle {
+    from { opacity: 0.35; }
     to { opacity: 1; }
   }
   /* Старий телевізор: стискання в яскраву лінію → у точку → згасання */
@@ -45,13 +73,52 @@
 @layer components {
   .portal-bg {
     background:
-      radial-gradient(circle at 50% 35%, #d9ff9e 0%, #b8f35a 18%, #97ce4c 32%, transparent 55%),
-      radial-gradient(circle at 50% 35%, #bdf0ff 0%, #44c8f5 70%, #2aa5d8 100%);
+      radial-gradient(circle at 50% 35%, var(--portal-light) 0%, var(--portal-glow) 18%, var(--portal) 32%, transparent 55%),
+      radial-gradient(circle at 50% 35%, var(--sky-light) 0%, var(--sky) 70%, var(--sky-deep) 100%);
+  }
+  /*
+    Темна тема: космос. Сам фон — нерухомі зірки поверх темно-синього (змінні --space і --stars-* з index.html),
+    ::before — зірки, що мерехтять, ::after — світіння порталу кольору більярдного сукна поверх зірок.
+  */
+  [data-theme=dark] .portal-bg {
+    position: relative;
+    isolation: isolate;
+    background: var(--stars-static), var(--space);
+  }
+  [data-theme=dark] .portal-bg::before,
+  [data-theme=dark] .portal-bg::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+  [data-theme=dark] .portal-bg::before {
+    background: var(--stars-twinkle);
+    animation: var(--animate-twinkle);
+  }
+  [data-theme=dark] .portal-bg::after {
+    background: radial-gradient(
+      circle at 50% 35%,
+      color-mix(in srgb, var(--felt), #fff 18%) 0%,
+      var(--felt) 22%,
+      color-mix(in srgb, var(--felt) 45%, transparent) 40%,
+      transparent 60%
+    );
   }
   .toon-text {
     -webkit-text-stroke: 2px var(--color-ink);
     paint-order: stroke fill;
     text-shadow: 4px 4px 0 var(--color-ink);
   }
+  /* У темряві заголовок ще й світиться неоном; обводка й тінь лишаються чорними */
+  [data-theme=dark] .toon-glow {
+    text-shadow: 4px 4px 0 var(--color-ink), 0 0 24px color-mix(in srgb, var(--color-portal-glow) 60%, transparent);
+  }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  [data-theme=dark] .portal-bg::before {
+    animation: none;
+  }
+}
