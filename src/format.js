@@ -1,21 +1,43 @@
 export const UNKNOWN = 'невідомо'
 
-export function orUnknown(value) {
-  if (value == null) return UNKNOWN
+// Чи є в полі справжні дані: null, undefined, порожній рядок і unknown (будь-яким регістром) — даних немає.
+export function hasValue(value) {
+  if (value == null) return false
   const text = String(value).trim()
-  if (text === '' || text.toLowerCase() === 'unknown') return UNKNOWN
-  return text
+  return text !== '' && text.toLowerCase() !== 'unknown'
+}
+
+export function orUnknown(value) {
+  return hasValue(value) ? String(value).trim() : UNKNOWN
 }
 
 const STATUS = { alive: 'Живий', dead: 'Мертвий' }
 const GENDER = { male: 'Чоловіча', female: 'Жіноча', genderless: 'Безстатевий' }
 
-export function formatStatus(status) {
-  return STATUS[String(status ?? '').toLowerCase()] ?? UNKNOWN
+// Відоме значення API — українською, незнайоме — як є.
+function translate(dictionary, value) {
+  const text = String(value).trim()
+  return dictionary[text.toLowerCase()] ?? text
 }
 
-export function formatGender(gender) {
-  return GENDER[String(gender ?? '').toLowerCase()] ?? UNKNOWN
+// Рядки звороту картки за пріоритетом (на лицьовому боці лише фото й ім'я). Поля без даних
+// пропускаються, «невідомо» на звороті не буває. Якщо рядки не влазять, зворот ховає останні.
+export function characterDetails(character) {
+  const rows = [
+    { key: 'status', label: 'Статус', value: character?.status, dictionary: STATUS },
+    { key: 'species', label: 'Вид', value: character?.species },
+    { key: 'gender', label: 'Стать', value: character?.gender, dictionary: GENDER },
+    { key: 'origin', label: 'Планета походження', value: character?.origin?.name },
+    { key: 'location', label: 'Де зараз', value: character?.location?.name },
+    { key: 'type', label: 'Підвид', value: character?.type },
+  ]
+  return rows
+    .filter(({ value }) => hasValue(value))
+    .map(({ key, label, value, dictionary }) => ({
+      key,
+      label,
+      value: dictionary ? translate(dictionary, value) : String(value).trim(),
+    }))
 }
 
 export function statusTone(status) {

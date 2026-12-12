@@ -98,6 +98,11 @@
           radial-gradient(2.2px 2.2px at 40px 80px, var(--star) 50%, transparent 100%) 0 0 / 230px 230px,
           radial-gradient(1.8px 1.8px at 170px 30px, var(--star-ice) 50%, transparent 100%) 0 0 / 230px 230px,
           radial-gradient(2px 2px at 120px 190px, var(--star) 50%, transparent 100%) 0 0 / 310px 310px;
+
+        /* Фон заставки зі спіраллю. Його ж бере фон модального вікна картки (src/components/CharacterModal.jsx) */
+        --loader-bg:
+          radial-gradient(circle at 50% 50%, var(--portal-light) 0%, var(--portal-glow) 18%, var(--portal) 32%, transparent 55%),
+          radial-gradient(circle at 50% 50%, var(--sky-light) 0%, var(--sky) 70%, var(--sky-deep) 100%);
       }
       html[data-theme="dark"] {
         color-scheme: dark;
@@ -106,14 +111,16 @@
         --spiral-3: #00e5ff;
         --spiral-4: #39ff88;
         --spiral-5: #c8f7ff;
+        /* Космічний фон заставки: портал і світіння кольору більярдного сукна, зірки */
+        --loader-bg:
+          radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--felt), #fff 18%) 0%, var(--felt) 24%, color-mix(in srgb, var(--felt) 45%, transparent) 42%, transparent 62%),
+          var(--stars-twinkle), var(--stars-static), var(--space);
       }
 
       #boot-loader {
         position: fixed; inset: 0; z-index: 50;
         display: flex; align-items: center; justify-content: center;
-        background:
-          radial-gradient(circle at 50% 50%, var(--portal-light) 0%, var(--portal-glow) 18%, var(--portal) 32%, transparent 55%),
-          radial-gradient(circle at 50% 50%, var(--sky-light) 0%, var(--sky) 70%, var(--sky-deep) 100%);
+        background: var(--loader-bg);
         transition: opacity 0.3s ease-in;
       }
       #boot-loader.is-hiding { opacity: 0; }
@@ -209,12 +216,7 @@
       }
       .boot-failed p { margin: 0; }
 
-      /* Темна тема спіралі: космічний фон, портал і світіння кольору більярдного сукна, холодні кольори градієнта */
-      html[data-theme="dark"] #boot-loader {
-        background:
-          radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--felt), #fff 18%) 0%, var(--felt) 24%, color-mix(in srgb, var(--felt) 45%, transparent) 42%, transparent 62%),
-          var(--stars-twinkle), var(--stars-static), var(--space);
-      }
+      /* Темна тема спіралі (космічний фон — у --loader-bg вище): світіння кольору більярдного сукна */
       html[data-theme="dark"] .hypno {
         box-shadow: inset 0 0 30px #000, 0 0 30px 8px color-mix(in srgb, var(--felt) 90%, transparent), 0 0 80px 22px color-mix(in srgb, var(--felt) 55%, transparent);
       }
