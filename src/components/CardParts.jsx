@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { orUnknown } from '../format.js'
+import { formatStatus, orUnknown, statusTone } from '../format.js'
 
 // Спільні частини картки: у сітці (CharacterCard) і на обох сторонах картки в модальному вікні (CharacterModal).
 
@@ -82,7 +82,24 @@ export function FrozenImage({ src, alt, state }) {
   )
 }
 
-// Лицьова сторона: лише фото й ім'я, решта даних — на звороті у вікні.
+// Кольори крапки статусу.
+const BADGE = {
+  alive: 'bg-portal',
+  dead: 'bg-blood',
+  unknown: 'bg-gray-300',
+}
+
+// Рядок лицьового боку: підпис ліворуч, значення праворуч.
+function Field({ label, children }) {
+  return (
+    <div className="flex items-baseline justify-between gap-3 border-b-2 border-dashed border-ink/20 py-1.5 dark:border-cream/20 last:border-b-0">
+      <dt className="text-sm font-bold uppercase tracking-wide text-ink/60 dark:text-cream/70">{label}</dt>
+      <dd className="text-right font-extrabold">{children}</dd>
+    </div>
+  )
+}
+
+// Лицьова сторона: фото, ім'я, статус і вид; додаткові дані — на звороті у вікні.
 // image — LiveImage (у сітці) або FrozenImage (у вікні); renderName дає змогу зробити ім'я кнопкою.
 export function CardFront({ character, image, renderName }) {
   const name = orUnknown(character.name)
@@ -90,8 +107,20 @@ export function CardFront({ character, image, renderName }) {
   return (
     <>
       {image}
-      <div className="flex flex-1 flex-col p-4">
+      <div className="flex flex-1 flex-col gap-3 p-4">
         <h2 className="font-display text-2xl leading-tight">{renderName ? renderName(name) : name}</h2>
+        <dl className="flex flex-col">
+          <Field label="Статус">
+            <span className="inline-flex items-center gap-2">
+              <span
+                className={`size-3 rounded-full border-2 border-ink ${BADGE[statusTone(character.status)]}`}
+                aria-hidden="true"
+              />
+              {formatStatus(character.status)}
+            </span>
+          </Field>
+          <Field label="Вид">{orUnknown(character.species)}</Field>
+        </dl>
       </div>
     </>
   )

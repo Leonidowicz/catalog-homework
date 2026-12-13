@@ -20,12 +20,15 @@ function translate(dictionary, value) {
   return dictionary[text.toLowerCase()] ?? text
 }
 
-// Рядки звороту картки за пріоритетом (на лицьовому боці лише фото й ім'я). Поля без даних
+// Статус для лицьового боку: «Живий», «Мертвий», а без даних — «невідомо».
+export function formatStatus(status) {
+  return hasValue(status) ? translate(STATUS, status) : UNKNOWN
+}
+
+// Рядки звороту картки за пріоритетом (на лицьовому боці фото, ім'я, статус і вид). Поля без даних
 // пропускаються, «невідомо» на звороті не буває. Якщо рядки не влазять, зворот ховає останні.
 export function characterDetails(character) {
   const rows = [
-    { key: 'status', label: 'Статус', value: character?.status, dictionary: STATUS },
-    { key: 'species', label: 'Вид', value: character?.species },
     { key: 'gender', label: 'Стать', value: character?.gender, dictionary: GENDER },
     { key: 'origin', label: 'Планета походження', value: character?.origin?.name },
     { key: 'location', label: 'Де зараз', value: character?.location?.name },

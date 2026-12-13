@@ -1,6 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { characterDetails, orUnknown, prefersReducedMotion, statusTone } from '../format.js'
+import { characterDetails, orUnknown, prefersReducedMotion } from '../format.js'
 import { CARD_SURFACE, CardFront, FrozenImage } from './CardParts.jsx'
 import LeverSwitch, { LEVER_DOWN, LEVER_UP } from './LeverSwitch.jsx'
 
@@ -197,12 +197,6 @@ export default function CharacterModal({ character, sourceEl, imageSrc, imageSta
   )
 }
 
-const BADGE = {
-  alive: 'bg-portal',
-  dead: 'bg-blood',
-  unknown: 'bg-gray-300',
-}
-
 // Рядок звороту: підпис і значення в один рядок, а якщо не вміщуються — значення переходить нижче.
 function BackField({ label, children }) {
   return (
@@ -245,17 +239,7 @@ function CardBack({ character, name, titleId, imageSrc, imageState, children }) 
       <dl ref={listRef} className="flex min-h-0 flex-1 flex-col overflow-hidden">
         {details.slice(0, shown).map(({ key, label, value }) => (
           <BackField key={key} label={label}>
-            {key === 'status' ? (
-              <span className="inline-flex items-center gap-2">
-                <span
-                  className={`size-3 shrink-0 rounded-full border-2 border-ink ${BADGE[statusTone(character.status)]}`}
-                  aria-hidden="true"
-                />
-                {value}
-              </span>
-            ) : (
-              value
-            )}
+            {value}
           </BackField>
         ))}
       </dl>
